@@ -3,6 +3,7 @@ package com.example.demo.service;
 
 import java.util.List;
 
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -11,6 +12,7 @@ import com.example.demo.dto.TransferHistoryResponseDTO;
 import com.example.demo.entity.Employee;
 import com.example.demo.entity.Department;
 import com.example.demo.entity.TransferHistory;
+import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.EmployeeRepository;
 import com.example.demo.repository.DepartmentRepository;
 import com.example.demo.repository.TransferHistoryRepository;
@@ -32,31 +34,44 @@ public class TransferHistoryServiceImpl implements TransferHistoryService {
         this.departmentRepository = departmentRepository;
     }
 
-    // Create Transfer
     @Override
     @Transactional
+    @CacheEvict(
+            value = {"employees", "departments"},
+            allEntries = true
+    )
     public TransferHistoryResponseDTO createTransfer(
             TransferHistoryRequestDTO requestDTO) {
 
         Employee employee = employeeRepository.findById(requestDTO.getEmployeeId())
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Employee not found with ID: " + requestDTO.getEmployeeId()
+                ));
 
         Department fromDepartment = departmentRepository
                 .findById(requestDTO.getFromDepartmentId())
-                .orElseThrow(() -> new RuntimeException("From Department not found"));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "From Department not found with ID: " + requestDTO.getFromDepartmentId()
+                ));
 
         Department toDepartment = departmentRepository
                 .findById(requestDTO.getToDepartmentId())
-                .orElseThrow(() -> new RuntimeException("To Department not found"));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "To Department not found with ID: " + requestDTO.getToDepartmentId()
+                ));
 
         if (fromDepartment.getId().equals(toDepartment.getId())) {
-            throw new RuntimeException("Departments must be different");
+            throw new IllegalArgumentException(
+                    "From Department and To Department must be different"
+            );
         }
 
         if (employee.getDepartment() == null ||
                 !employee.getDepartment().getId().equals(fromDepartment.getId())) {
-            throw new RuntimeException(
-                    "Employee does not belong to the selected From Department");
+
+            throw new IllegalArgumentException(
+                    "Employee does not belong to the selected From Department"
+            );
         }
 
         TransferHistory transfer = new TransferHistory();
@@ -66,8 +81,8 @@ public class TransferHistoryServiceImpl implements TransferHistoryService {
         transfer.setToDepartment(toDepartment);
         transfer.setTransferDate(requestDTO.getTransferDate());
 
-        // Update employee's current department
         employee.setDepartment(toDepartment);
+
         employeeRepository.save(employee);
 
         TransferHistory savedTransfer =
@@ -76,7 +91,6 @@ public class TransferHistoryServiceImpl implements TransferHistoryService {
         return convertToResponseDTO(savedTransfer);
     }
 
-    // Get All Transfers
     @Override
     public List<TransferHistoryResponseDTO> getAllTransfers() {
 
@@ -86,27 +100,28 @@ public class TransferHistoryServiceImpl implements TransferHistoryService {
                 .toList();
     }
 
-    // Get Transfer By ID
     @Override
     public TransferHistoryResponseDTO getTransferById(Long id) {
 
         TransferHistory transfer = transferHistoryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Transfer not found"));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Transfer not found with ID: " + id
+                ));
 
         return convertToResponseDTO(transfer);
     }
 
-    // Delete Transfer
     @Override
     public void deleteTransfer(Long id) {
 
         TransferHistory transfer = transferHistoryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Transfer not found"));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Transfer not found with ID: " + id
+                ));
 
         transferHistoryRepository.delete(transfer);
     }
 
-    // Convert Entity to Response DTO
     private TransferHistoryResponseDTO convertToResponseDTO(
             TransferHistory transfer) {
 
@@ -114,8 +129,8 @@ public class TransferHistoryServiceImpl implements TransferHistoryService {
         Department fromDepartment = transfer.getFromDepartment();
         Department toDepartment = transfer.getToDepartment();
 
-        String employeeName = employee.getFirstName() + " "
-                + employee.getLastName();
+        String employeeName =
+                employee.getFirstName() + " " + employee.getLastName();
 
         return new TransferHistoryResponseDTO(
                 transfer.getId(),

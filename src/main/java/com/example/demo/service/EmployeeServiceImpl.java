@@ -3,6 +3,9 @@ package com.example.demo.service;
 
 import java.util.List;
 
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -11,6 +14,7 @@ import com.example.demo.dto.EmployeeRequestDTO;
 import com.example.demo.dto.EmployeeResponseDTO;
 import com.example.demo.entity.Employee;
 import com.example.demo.entity.Department;
+import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.EmployeeRepository;
 import com.example.demo.repository.DepartmentRepository;
 import com.example.demo.specification.EmployeeSpecification;
@@ -29,12 +33,14 @@ public class EmployeeServiceImpl implements EmployeeService {
         this.departmentRepository = departmentRepository;
     }
 
-    // Create Employee
     @Override
     public EmployeeResponseDTO createEmployee(EmployeeRequestDTO requestDTO) {
 
-        Department department = departmentRepository.findById(requestDTO.getDepartmentId())
-                .orElseThrow(() -> new RuntimeException("Department not found"));
+        Department department = departmentRepository
+                .findById(requestDTO.getDepartmentId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Department not found with ID: " + requestDTO.getDepartmentId()
+                ));
 
         Employee employee = new Employee();
 
@@ -52,7 +58,6 @@ public class EmployeeServiceImpl implements EmployeeService {
         return convertToResponseDTO(savedEmployee);
     }
 
-    // Get All Employees
     @Override
     public List<EmployeeResponseDTO> getAllEmployees() {
 
@@ -62,25 +67,33 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .toList();
     }
 
-    // Get Employee By ID
     @Override
+    @Cacheable(value = "employees", key = "#id")
     public EmployeeResponseDTO getEmployeeById(Long id) {
 
         Employee employee = employeeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Employee not found with ID: " + id
+                ));
 
         return convertToResponseDTO(employee);
     }
 
-    // Update Employee
     @Override
-    public EmployeeResponseDTO updateEmployee(Long id, EmployeeRequestDTO requestDTO) {
+    @CachePut(value = "employees", key = "#id")
+    public EmployeeResponseDTO updateEmployee(
+            Long id, EmployeeRequestDTO requestDTO) {
 
         Employee employee = employeeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Employee not found with ID: " + id
+                ));
 
-        Department department = departmentRepository.findById(requestDTO.getDepartmentId())
-                .orElseThrow(() -> new RuntimeException("Department not found"));
+        Department department = departmentRepository
+                .findById(requestDTO.getDepartmentId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Department not found with ID: " + requestDTO.getDepartmentId()
+                ));
 
         employee.setFirstName(requestDTO.getFirstName());
         employee.setLastName(requestDTO.getLastName());
@@ -96,17 +109,18 @@ public class EmployeeServiceImpl implements EmployeeService {
         return convertToResponseDTO(updatedEmployee);
     }
 
-    // Delete Employee
     @Override
+    @CacheEvict(value = "employees", key = "#id")
     public void deleteEmployee(Long id) {
 
         Employee employee = employeeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Employee not found with ID: " + id
+                ));
 
         employeeRepository.delete(employee);
     }
 
-    // Convert Entity to Response DTO
     private EmployeeResponseDTO convertToResponseDTO(Employee employee) {
 
         Long departmentId = null;
@@ -131,7 +145,6 @@ public class EmployeeServiceImpl implements EmployeeService {
         );
     }
 
-    // Search + Filtering + Sorting + Pagination
     @Override
     public Page<EmployeeResponseDTO> searchEmployees(
             String keyword,
@@ -141,9 +154,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         return employeeRepository.findAll(
                 EmployeeSpecification.filterEmployees(
-                        keyword,
-                        status,
-                        departmentId
+                        keyword, status, departmentId
                 ),
                 pageable
         ).map(this::convertToResponseDTO);

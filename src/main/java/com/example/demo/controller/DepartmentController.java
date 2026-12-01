@@ -3,9 +3,11 @@ package com.example.demo.controller;
 
 import java.util.List;
 
+import jakarta.validation.Valid;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+import jakarta.validation.Valid;
 import com.example.demo.dto.DepartmentRequestDTO;
 import com.example.demo.dto.DepartmentResponseDTO;
 import com.example.demo.service.DepartmentService;
@@ -27,7 +29,7 @@ public class DepartmentController {
     // Create Department
     @PostMapping
     public DepartmentResponseDTO createDepartment(
-            @RequestBody DepartmentRequestDTO requestDTO) {
+            @Valid @RequestBody DepartmentRequestDTO requestDTO) {
 
         return departmentService.createDepartment(requestDTO);
     }
@@ -35,14 +37,12 @@ public class DepartmentController {
     // Get All Departments
     @GetMapping
     public List<DepartmentResponseDTO> getAllDepartments() {
-
         return departmentService.getAllDepartments();
     }
 
     // Get Department By ID
     @GetMapping("/{id}")
     public DepartmentResponseDTO getDepartmentById(@PathVariable Long id) {
-
         return departmentService.getDepartmentById(id);
     }
 
@@ -50,7 +50,7 @@ public class DepartmentController {
     @PutMapping("/{id}")
     public DepartmentResponseDTO updateDepartment(
             @PathVariable Long id,
-            @RequestBody DepartmentRequestDTO requestDTO) {
+            @Valid @RequestBody DepartmentRequestDTO requestDTO) {
 
         return departmentService.updateDepartment(id, requestDTO);
     }

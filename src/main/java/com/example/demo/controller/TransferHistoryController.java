@@ -1,11 +1,10 @@
 
 package com.example.demo.controller;
-
 import java.util.List;
-
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+import jakarta.validation.Valid;
 import com.example.demo.dto.TransferHistoryRequestDTO;
 import com.example.demo.dto.TransferHistoryResponseDTO;
 import com.example.demo.service.TransferHistoryService;
@@ -29,7 +28,7 @@ public class TransferHistoryController {
     // Create Transfer
     @PostMapping
     public TransferHistoryResponseDTO createTransfer(
-            @RequestBody TransferHistoryRequestDTO requestDTO) {
+            @Valid @RequestBody TransferHistoryRequestDTO requestDTO) {
 
         return transferHistoryService.createTransfer(requestDTO);
     }
@@ -37,7 +36,6 @@ public class TransferHistoryController {
     // Get All Transfers
     @GetMapping
     public List<TransferHistoryResponseDTO> getAllTransfers() {
-
         return transferHistoryService.getAllTransfers();
     }
 

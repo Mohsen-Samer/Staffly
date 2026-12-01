@@ -1,19 +1,17 @@
 
 package com.example.demo.controller;
-
 import java.util.List;
 import java.util.Set;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import com.example.demo.dto.EmployeeRequestDTO;
 import com.example.demo.dto.EmployeeResponseDTO;
 import com.example.demo.service.EmployeeService;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/employees")
@@ -30,11 +28,11 @@ public class EmployeeController {
     }
 
     // Create Employee
-    @PostMapping
+   @PostMapping
     public EmployeeResponseDTO createEmployee(
-            @RequestBody EmployeeRequestDTO employeeRequestDTO) {
+        @Valid @RequestBody EmployeeRequestDTO employeeRequestDTO) {
 
-        return employeeService.createEmployee(employeeRequestDTO);
+    return employeeService.createEmployee(employeeRequestDTO);
     }
 
     // Get All Employees
@@ -52,12 +50,12 @@ public class EmployeeController {
     }
 
     // Update Employee
-    @PutMapping("/{id}")
+   @PutMapping("/{id}")
     public EmployeeResponseDTO updateEmployee(
-            @PathVariable Long id,
-            @RequestBody EmployeeRequestDTO employeeRequestDTO) {
+        @PathVariable Long id,
+        @Valid @RequestBody EmployeeRequestDTO employeeRequestDTO) {
 
-        return employeeService.updateEmployee(id, employeeRequestDTO);
+    return employeeService.updateEmployee(id, employeeRequestDTO);
     }
 
     // Delete Employee
