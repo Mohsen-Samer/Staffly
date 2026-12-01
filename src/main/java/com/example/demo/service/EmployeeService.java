@@ -3,51 +3,28 @@ package com.example.demo.service;
 
 import java.util.List;
 
-import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
-import com.example.demo.entity.Employee;
-import com.example.demo.repository.EmployeeRepository;
+import com.example.demo.dto.EmployeeRequestDTO;
+import com.example.demo.dto.EmployeeResponseDTO;
 
-@Service
-public class EmployeeService {
+public interface EmployeeService {
 
-    private final EmployeeRepository employeeRepository;
+    EmployeeResponseDTO createEmployee(EmployeeRequestDTO employeeRequestDTO);
 
-    public EmployeeService(EmployeeRepository employeeRepository) {
-        this.employeeRepository = employeeRepository;
-    }
+    List<EmployeeResponseDTO> getAllEmployees();
 
-    public Employee createEmployee(Employee employee) {
-        return employeeRepository.save(employee);
-    }
+    EmployeeResponseDTO getEmployeeById(Long id);
 
-    public List<Employee> getAllEmployees() {
-        return employeeRepository.findAll();
-    }
+    EmployeeResponseDTO updateEmployee(Long id, EmployeeRequestDTO employeeRequestDTO);
 
-    public Employee getEmployeeById(Long id) {
-        return employeeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
-    }
+    void deleteEmployee(Long id);
 
-    public Employee updateEmployee(Long id, Employee employee) {
-
-        Employee existingEmployee = getEmployeeById(id);
-
-        existingEmployee.setFirstName(employee.getFirstName());
-        existingEmployee.setLastName(employee.getLastName());
-        existingEmployee.setEmail(employee.getEmail());
-        existingEmployee.setSalary(employee.getSalary());
-        existingEmployee.setHireDate(employee.getHireDate());
-        existingEmployee.setTerminationDate(employee.getTerminationDate());
-        existingEmployee.setStatus(employee.getStatus());
-        existingEmployee.setDepartment(employee.getDepartment());
-
-        return employeeRepository.save(existingEmployee);
-    }
-
-    public void deleteEmployee(Long id) {
-        Employee employee = getEmployeeById(id);
-        employeeRepository.delete(employee);
-    }
+    Page<EmployeeResponseDTO> searchEmployees(
+            String keyword,
+            String status,
+            Long departmentId,
+            Pageable pageable
+    );
 }

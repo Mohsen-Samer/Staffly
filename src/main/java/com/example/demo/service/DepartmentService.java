@@ -3,44 +3,18 @@ package com.example.demo.service;
 
 import java.util.List;
 
-import org.springframework.stereotype.Service;
+import com.example.demo.dto.DepartmentRequestDTO;
+import com.example.demo.dto.DepartmentResponseDTO;
 
-import com.example.demo.entity.Department;
-import com.example.demo.repository.DepartmentRepository;
+public interface DepartmentService {
 
-@Service
-public class DepartmentService {
+    DepartmentResponseDTO createDepartment(DepartmentRequestDTO requestDTO);
 
-    private final DepartmentRepository departmentRepository;
+    List<DepartmentResponseDTO> getAllDepartments();
 
-    public DepartmentService(DepartmentRepository departmentRepository) {
-        this.departmentRepository = departmentRepository;
-    }
+    DepartmentResponseDTO getDepartmentById(Long id);
 
-    public Department createDepartment(Department department) {
-        return departmentRepository.save(department);
-    }
+    DepartmentResponseDTO updateDepartment(Long id, DepartmentRequestDTO requestDTO);
 
-    public List<Department> getAllDepartments() {
-        return departmentRepository.findAll();
-    }
-
-    public Department getDepartmentById(Long id) {
-        return departmentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Department not found"));
-    }
-
-    public Department updateDepartment(Long id, Department department) {
-
-        Department existingDepartment = getDepartmentById(id);
-
-        existingDepartment.setName(department.getName());
-
-        return departmentRepository.save(existingDepartment);
-    }
-
-    public void deleteDepartment(Long id) {
-        Department department = getDepartmentById(id);
-        departmentRepository.delete(department);
-    }
+    void deleteDepartment(Long id);
 }

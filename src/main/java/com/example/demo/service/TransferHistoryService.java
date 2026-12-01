@@ -3,35 +3,16 @@ package com.example.demo.service;
 
 import java.util.List;
 
-import org.springframework.stereotype.Service;
+import com.example.demo.dto.TransferHistoryRequestDTO;
+import com.example.demo.dto.TransferHistoryResponseDTO;
 
-import com.example.demo.entity.TransferHistory;
-import com.example.demo.repository.TransferHistoryRepository;
+public interface TransferHistoryService {
 
-@Service
-public class TransferHistoryService {
+    TransferHistoryResponseDTO createTransfer(TransferHistoryRequestDTO requestDTO);
 
-    private final TransferHistoryRepository transferHistoryRepository;
+    List<TransferHistoryResponseDTO> getAllTransfers();
 
-    public TransferHistoryService(TransferHistoryRepository transferHistoryRepository) {
-        this.transferHistoryRepository = transferHistoryRepository;
-    }
+    TransferHistoryResponseDTO getTransferById(Long id);
 
-    public TransferHistory createTransfer(TransferHistory transferHistory) {
-        return transferHistoryRepository.save(transferHistory);
-    }
-
-    public List<TransferHistory> getAllTransfers() {
-        return transferHistoryRepository.findAll();
-    }
-
-    public TransferHistory getTransferById(Long id) {
-        return transferHistoryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Transfer not found"));
-    }
-
-    public void deleteTransfer(Long id) {
-        TransferHistory transfer = getTransferById(id);
-        transferHistoryRepository.delete(transfer);
-    }
+    void deleteTransfer(Long id);
 }
